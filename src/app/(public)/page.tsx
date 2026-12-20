@@ -9,7 +9,7 @@ import {
 } from "@/components/sections/home";
 
 export const metadata: Metadata = {
-  title: "ClipBlox — Turn Content Into Growth",
+  title: "Turn Content Into Growth",
   description:
     "ClipBlox connects brands with a network of creators to produce and distribute short-form content that helps businesses expand their reach.",
   alternates: { canonical: "/" },
