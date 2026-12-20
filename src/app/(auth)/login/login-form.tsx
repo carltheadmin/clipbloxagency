@@ -15,7 +15,7 @@ export function LoginForm() {
 
   return (
     <div className="card p-8">
-      <h1 className="text-2xl font-bold tracking-tight text-white">Welcome back</h1>
+      <h1 className="text-2xl font-display font-extrabold tracking-tight text-white">Welcome back</h1>
       <p className="mt-2 text-sm text-muted">Log in to your ClipBlox account.</p>
 
       <form action={formAction} className="mt-8 space-y-5">

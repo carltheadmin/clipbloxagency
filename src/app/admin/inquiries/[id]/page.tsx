@@ -46,7 +46,7 @@ export default async function AdminInquiryDetailPage({
       </Link>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-white">
+        <h1 className="text-2xl font-display font-extrabold tracking-tight text-white">
           <span className="font-mono text-brand">{inquiry.inquiry_id}</span>
         </h1>
         <Badge tone={statusTone(inquiry.status)}>

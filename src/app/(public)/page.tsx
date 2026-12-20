@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   Hero,
+  TickerBand,
   AboutSection,
   ServicesSection,
   ProcessSection,
@@ -19,6 +20,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <TickerBand />
       <AboutSection />
       <ServicesSection />
       <ProcessSection />

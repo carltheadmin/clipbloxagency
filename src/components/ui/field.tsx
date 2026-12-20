@@ -4,7 +4,7 @@ import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes,
 export function Label({ htmlFor, children, hint }: { htmlFor: string; children: ReactNode; hint?: string }) {
   return (
     <label htmlFor={htmlFor} className="flex items-baseline justify-between gap-3 mb-2">
-      <span className="text-sm font-medium text-white">{children}</span>
+      <span className="field-label !mb-0">{children}</span>
       {hint ? <span className="text-xs text-muted">{hint}</span> : null}
     </label>
   );
@@ -15,8 +15,7 @@ export function FieldError({ message }: { message?: string }) {
   return <p className="mt-2 text-sm text-red-400">{message}</p>;
 }
 
-const fieldClasses =
-  "w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-white placeholder:text-muted/70 transition-colors duration-200 focus:border-brand/70 focus:outline-none";
+const fieldClasses = "field";
 
 export function Input({
   className,

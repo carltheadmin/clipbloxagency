@@ -20,8 +20,8 @@ export function StatCard({
         accent && "border-brand/40 bg-brand/[0.07]"
       )}
     >
-      <p className="text-xs font-medium uppercase tracking-wider text-muted">{label}</p>
-      <p className={cn("mt-2 text-2xl font-bold", accent ? "text-brand" : "text-white")}>{value}</p>
+      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-muted">{label}</p>
+      <p className={cn("stat-number mt-2 text-2xl", accent ? "text-brand" : "text-white")}>{value}</p>
     </div>
   );
   return href ? <Link href={href}>{card}</Link> : card;

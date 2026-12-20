@@ -47,7 +47,7 @@ export default async function AdminProjectEditPage({
         All projects
       </Link>
 
-      <h1 className="mt-5 text-2xl font-bold tracking-tight text-white">{project.title}</h1>
+      <h1 className="mt-5 text-2xl font-display font-extrabold tracking-tight text-white">{project.title}</h1>
       <div className="mt-2 flex items-center gap-2">
         <Badge tone={project.is_published ? "success" : "neutral"}>
           {project.is_published ? "Published" : "Draft"}

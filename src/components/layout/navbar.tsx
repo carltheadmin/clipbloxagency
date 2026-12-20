@@ -1,21 +1,29 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
-import { NAV_LINKS } from "@/lib/constants";
-import { Logo } from "@/components/ui/logo";
 import { ButtonLink } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { BUSINESS_EMAIL, NAV_LINKS, SOCIAL_LINKS } from "@/lib/constants";
 
 export function Navbar() {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const pathname = usePathname();
 
   useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+      const doc = document.documentElement;
+      const total = doc.scrollHeight - doc.clientHeight;
+      setProgress(total > 0 ? Math.min(1, window.scrollY / total) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -24,83 +32,138 @@ export function Navbar() {
     };
   }, [open]);
 
-  return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-border/80 bg-background/85 backdrop-blur-xl">
-      <nav className="container-page flex h-[72px] items-center justify-between gap-6" aria-label="Main navigation">
-        <Logo />
+  useEffect(() => setOpen(false), [pathname]);
 
-        <ul className="hidden items-center gap-1 lg:flex">
-          {NAV_LINKS.map((link) => {
-            const active = pathname === link.href;
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+        scrolled
+          ? "border-b border-border bg-background/85 backdrop-blur-xl"
+          : "border-b border-transparent"
+      }`}
+    >
+      {/* scroll progress hairline */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-[2px] origin-left bg-brand transition-transform duration-150"
+        style={{ transform: `scaleX(${progress})` }}
+      />
+      <nav className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-6">
+        <Link href="/" className="group flex items-center gap-2.5" aria-label="ClipBlox home">
+          <Image
+            src="/brand/logo.png"
+            alt="ClipBlox"
+            width={34}
+            height={34}
+            className="rounded-lg transition-transform duration-300 group-hover:rotate-[-6deg]"
+            priority
+          />
+          <span className="font-display text-[19px] font-extrabold tracking-tight text-white">
+            Clip<span className="text-brand">Blox</span>
+          </span>
+        </Link>
+
+        <div className="hidden items-center gap-8 lg:flex">
+          {NAV_LINKS.map((l) => {
+            const active = pathname === l.href;
             return (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className={cn(
-                    "rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-200",
-                    active ? "text-white bg-white/[0.06]" : "text-muted hover:text-white"
-                  )}
-                  aria-current={active ? "page" : undefined}
-                >
-                  {link.label}
-                </Link>
-              </li>
+              <Link
+                key={l.href}
+                href={l.href}
+                data-active={active}
+                className={`link-underline text-[13.5px] font-medium tracking-wide transition-colors ${
+                  active ? "text-white" : "text-muted hover:text-white"
+                }`}
+              >
+                {l.label}
+              </Link>
             );
           })}
-        </ul>
+        </div>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <Link href="/login" className="px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-white">
-            Log In
-          </Link>
-          <ButtonLink href="/signup" size="sm">
-            Sign Up
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <ButtonLink href="/login" variant="ghost" size="sm">
+            Sign in
+          </ButtonLink>
+          <ButtonLink href="/inquire" size="sm">
+            Inquire
           </ButtonLink>
         </div>
 
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border text-white lg:hidden"
-          aria-expanded={open}
-          aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label="Toggle navigation menu"
+          className="flex h-11 w-11 flex-col items-center justify-center gap-[5px] rounded-xl border border-border bg-white/[0.03] lg:hidden"
         >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          <span
+            className={`h-[1.5px] w-5 rounded bg-white transition-transform duration-300 ${
+              open ? "translate-y-[6.5px] rotate-45" : ""
+            }`}
+          />
+          <span
+            className={`h-[1.5px] w-5 rounded bg-white transition-opacity duration-200 ${
+              open ? "opacity-0" : ""
+            }`}
+          />
+          <span
+            className={`h-[1.5px] w-5 rounded bg-white transition-transform duration-300 ${
+              open ? "-translate-y-[6.5px] -rotate-45" : ""
+            }`}
+          />
         </button>
       </nav>
 
-      {open ? (
-        <div className="fixed inset-x-0 top-[72px] bottom-0 z-40 overflow-y-auto bg-background lg:hidden">
-          <div className="container-page flex flex-col gap-2 py-8">
-            <ul className="flex flex-col gap-1">
-              {NAV_LINKS.map((link) => {
-                const active = pathname === link.href;
-                return (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className={cn(
-                        "block rounded-xl px-4 py-3.5 text-lg font-medium transition-colors",
-                        active ? "bg-white/[0.06] text-white" : "text-muted hover:bg-white/[0.04] hover:text-white"
-                      )}
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-6 flex flex-col gap-3">
-              <ButtonLink href="/login" variant="secondary" size="lg">
-                Log In
-              </ButtonLink>
-              <ButtonLink href="/signup" size="lg">
-                Sign Up
-              </ButtonLink>
-            </div>
+      {/* mobile overlay */}
+      <div
+        className={`fixed inset-0 top-[72px] z-40 transition-all duration-300 lg:hidden ${
+          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
+        <div className="absolute inset-0 bg-background/97 backdrop-blur-2xl" />
+        <div className="relative flex h-full flex-col gap-1 overflow-y-auto px-6 pb-10 pt-6">
+          {NAV_LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={`font-display text-3xl font-extrabold tracking-tight transition-colors ${
+                pathname === l.href ? "text-brand" : "text-white hover:text-brand"
+              }`}
+            >
+              {l.label}
+            </Link>
+          ))}
+          <div className="hairline my-5" />
+          <div className="flex flex-col gap-3">
+            <ButtonLink href="/inquire" className="w-full">
+              Start a project
+            </ButtonLink>
+            <ButtonLink href="/login" variant="secondary" className="w-full">
+              Sign in
+            </ButtonLink>
+          </div>
+          <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
+            {SOCIAL_LINKS.map((s) => (
+              <a
+                key={s.href}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#7c7c86] hover:text-white"
+              >
+                {s.label}
+              </a>
+            ))}
+            <a
+              href={`mailto:${BUSINESS_EMAIL}`}
+              className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#7c7c86] hover:text-white"
+            >
+              Email
+            </a>
           </div>
         </div>
-      ) : null}
+      </div>
     </header>
   );
 }

@@ -10,7 +10,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="card p-8">
-      <h1 className="text-2xl font-bold tracking-tight text-white">Set a new password</h1>
+      <h1 className="text-2xl font-display font-extrabold tracking-tight text-white">Set a new password</h1>
       <p className="mt-2 text-sm text-muted">Choose a strong password for your ClipBlox account.</p>
 
       <form action={formAction} className="mt-8 space-y-5">

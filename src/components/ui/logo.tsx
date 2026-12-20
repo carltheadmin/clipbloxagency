@@ -14,7 +14,7 @@ export function Logo({ size = 36, withWordmark = true, className }: { size?: num
         priority
       />
       {withWordmark ? (
-        <span className="text-xl font-bold tracking-tight text-white">
+        <span className="font-display text-xl font-extrabold tracking-tight text-white">
           Clip<span className="text-brand">Blox</span>
         </span>
       ) : null}

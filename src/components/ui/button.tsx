@@ -6,12 +6,10 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variantClasses: Record<Variant, string> = {
-  primary:
-    "bg-brand text-white hover:bg-brand-dark shadow-[0_10px_30px_-12px_rgba(215,25,32,0.55)] border border-transparent",
-  secondary:
-    "bg-transparent text-white border border-border hover:border-white/30 hover:bg-white/[0.04]",
-  ghost: "bg-transparent text-muted hover:text-white border border-transparent",
-  danger: "bg-transparent text-red-400 border border-red-500/40 hover:bg-red-500/10",
+  primary: "btn-primary",
+  secondary: "btn-secondary",
+  ghost: "btn-ghost",
+  danger: "btn-danger",
 };
 
 const sizeClasses: Record<Size, string> = {
@@ -51,12 +49,7 @@ export function Button({
       onClick={onClick}
       name={name}
       value={value}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors duration-200 disabled:opacity-50 disabled:pointer-events-none",
-        variantClasses[variant],
-        sizeClasses[size],
-        className
-      )}
+      className={cn("btn", variantClasses[variant], sizeClasses[size], className)}
     >
       {children}
     </button>
@@ -77,12 +70,7 @@ export function ButtonLink({
       href={href}
       target={target}
       rel={rel}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors duration-200",
-        variantClasses[variant],
-        sizeClasses[size],
-        className
-      )}
+      className={cn("btn", variantClasses[variant], sizeClasses[size], className)}
     >
       {children}
     </Link>

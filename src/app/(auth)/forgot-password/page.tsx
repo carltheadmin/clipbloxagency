@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="card p-8">
-      <h1 className="text-2xl font-bold tracking-tight text-white">Reset your password</h1>
+      <h1 className="text-2xl font-display font-extrabold tracking-tight text-white">Reset your password</h1>
       <p className="mt-2 text-sm text-muted">
         Enter your email and we&apos;ll send you a reset link.
       </p>

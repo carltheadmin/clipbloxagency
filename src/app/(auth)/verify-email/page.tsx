@@ -17,7 +17,7 @@ export default function VerifyEmailPage() {
           <path d="m3 6 9 7 9-7" />
         </svg>
       </div>
-      <h1 className="mt-6 text-2xl font-bold tracking-tight text-white">Check your inbox</h1>
+      <h1 className="mt-6 text-2xl font-display font-extrabold tracking-tight text-white">Check your inbox</h1>
       <p className="mt-3 text-sm leading-relaxed text-muted">
         We sent a verification link to your email address. Click it to activate your account, then
         log in.

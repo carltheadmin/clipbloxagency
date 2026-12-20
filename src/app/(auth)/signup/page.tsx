@@ -11,7 +11,7 @@ export default function SignupPage() {
 
   return (
     <div className="card p-8">
-      <h1 className="text-2xl font-bold tracking-tight text-white">Create your account</h1>
+      <h1 className="text-2xl font-display font-extrabold tracking-tight text-white">Create your account</h1>
       <p className="mt-2 text-sm text-muted">Join ClipBlox in a few seconds.</p>
 
       <form action={formAction} className="mt-8 space-y-5">
