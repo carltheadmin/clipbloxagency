@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Clapperboard, LayoutGrid, ShieldCheck, Sparkles } from "lucide-react";
-import { SERVICES } from "@/lib/constants";
+import { SERVICES, COMMUNITY_STATS } from "@/lib/constants";
 import { getPublishedProjects, getProjectBySlug } from "@/lib/data";
 import { PageHeader } from "@/components/ui/page-header";
 import { ButtonLink } from "@/components/ui/button";
@@ -33,6 +33,25 @@ export default async function PortfolioPage() {
         title="Our Work. Our Network. Our Impact."
         description="ClipBlox approaches creator-led marketing differently: real creators, real communities, and short-form distribution built for how people actually discover brands. Here's a look at what we do and the campaigns we run."
       />
+
+      {/* Official ClipBlox statistics */}
+      <section className="noise border-b border-border bg-surface/50">
+        <div className="container-page py-12">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+            {COMMUNITY_STATS.map((stat) => (
+              <div key={stat.label} className="border-l-2 border-brand/60 pl-6">
+                <p className="stat-number text-[2.4rem] text-white">{stat.value}</p>
+                <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.22em] text-muted">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 text-xs text-muted/80">
+            Community figures and our 4.7/5 rating as listed on our official Whop page.
+          </p>
+        </div>
+      </section>
 
       {/* Business overview */}
       <section className="section">
@@ -96,14 +115,14 @@ export default async function PortfolioPage() {
 
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {projects.map((project) => (
-              <article key={project.id} className="card card-hover flex flex-col overflow-hidden">
-                <div className="relative aspect-[16/9] bg-gradient-to-br from-surface via-card to-brand-dark/20">
+              <article key={project.id} className="card card-hover group flex flex-col overflow-hidden">
+                <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-surface via-card to-brand-dark/20">
                   {project.cover_image_url ? (
                     <Image
                       src={project.cover_image_url}
                       alt={project.title}
                       fill
-                      className="object-cover"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.05]"
                       sizes="(max-width: 768px) 100vw, 50vw"
                     />
                   ) : (
@@ -112,6 +131,7 @@ export default async function PortfolioPage() {
                       <img src="/brand/logo.png" alt="" className="h-16 w-16 rounded-[22%] opacity-90" />
                     </div>
                   )}
+                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/50 to-transparent" />
                   <div className="absolute left-4 top-4">
                     <Badge tone={statusTone(project.status)}>{project.status}</Badge>
                   </div>
@@ -120,7 +140,7 @@ export default async function PortfolioPage() {
                   {project.client ? (
                     <p className="text-xs font-medium uppercase tracking-wider text-brand">{project.client}</p>
                   ) : null}
-                  <h3 className="mt-2 text-xl font-semibold text-white">{project.title}</h3>
+                  <h3 className="mt-2 font-display text-xl font-bold tracking-tight text-white">{project.title}</h3>
                   <p className="mt-3 flex-1 leading-relaxed text-muted">{project.description}</p>
                   <div className="mt-5 flex flex-wrap gap-2">
                     {project.platforms?.map((platform) => (
@@ -132,7 +152,7 @@ export default async function PortfolioPage() {
                     className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand transition-colors hover:text-white"
                   >
                     View project
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
                   </Link>
                 </div>
               </article>

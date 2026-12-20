@@ -124,8 +124,8 @@ export function Hero() {
 /* ──────────────────────────── marquee ─────────────────────────── */
 
 const TICKER = [
-  "2.5K+ Community Members",
-  "4.7/5 Average Whop Rating",
+  "2,700+ Community Members",
+  "4.7/5 Rating on Whop",
   "Daily Clipper Payouts",
   "TikTok · Instagram Reels · YouTube Shorts",
   "Gaming & Roblox Focus",
@@ -415,6 +415,9 @@ export function CtaSection() {
                   Contact
                 </ButtonLink>
               </div>
+              <p className="mt-7 font-mono text-[10.5px] uppercase tracking-[0.22em] text-muted">
+                Campaign budgets from $1,000 USD · 25% management fee, separate from creator budget
+              </p>
             </Reveal>
           </div>
         </div>

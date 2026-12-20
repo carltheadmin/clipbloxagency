@@ -2,6 +2,7 @@
 
 import { createSystemClient, isBackendConfigured } from "@/lib/supabase/server";
 import { inquirySchema } from "@/lib/validation";
+import { describeBudget, formatUsd, parseBudgetAmount } from "@/lib/budget";
 import { buildInquiryId } from "@/lib/utils";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { sendInquiryAdminNotification, sendInquiryConfirmation } from "@/lib/email";
@@ -64,6 +65,12 @@ export async function submitInquiryAction(_prev: InquiryState, formData: FormDat
     return { error: "Too many inquiries from this email. Please try again later." };
   }
 
+  // Normalize the custom budget to a clean USD amount (min $1,000 is enforced
+  // by the schema above and again inside the submit_inquiry database function).
+  const customAmount =
+    parsed.data.budget === "Custom amount" ? parseBudgetAmount(parsed.data.customBudget) : null;
+  const customBudgetText = customAmount !== null ? formatUsd(customAmount) : null;
+
   const system = createSystemClient();
 
   // Validated insert with human-readable ID, executed inside Postgres.
@@ -75,7 +82,7 @@ export async function submitInquiryAction(_prev: InquiryState, formData: FormDat
     p_industry: parsed.data.industry,
     p_service: parsed.data.service,
     p_budget: parsed.data.budget,
-    p_custom_budget: parsed.data.customBudget ?? null,
+    p_custom_budget: customBudgetText,
     p_goals: parsed.data.goals,
     p_message: parsed.data.message ?? null,
   });
@@ -90,10 +97,7 @@ export async function submitInquiryAction(_prev: InquiryState, formData: FormDat
   }
 
   // Email delivery is best-effort and reported honestly.
-  const budgetText =
-    parsed.data.budget === "Custom amount" && parsed.data.customBudget
-      ? `Custom amount (${parsed.data.customBudget})`
-      : parsed.data.budget;
+  const budgetText = describeBudget(parsed.data.budget, customBudgetText);
 
   const customerEmail = await sendInquiryConfirmation({
     to: email,

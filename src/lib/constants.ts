@@ -161,40 +161,43 @@ export const PROCESS_STEPS = [
   },
 ];
 
-/** Verified public community facts (source: ClipBlox Whop presence). */
+/** Official ClipBlox statistics (source: ClipBlox Whop presence). */
 export const COMMUNITY_STATS = [
-  { value: "2.5K+", label: "Community members" },
-  { value: "4.7/5", label: "Average Whop rating" },
+  { value: "2,700+", label: "Community members" },
+  { value: "4.7/5", label: "Rating on Whop" },
   { value: "Daily", label: "Clipper payouts" },
 ];
 
 export const INQUIRY_SERVICES = [
   "Short-Form Content Marketing",
-  "Creator Marketing",
-  "Gaming Marketing",
-  "Roblox Marketing",
+  "Creator Promotion",
+  "Brand Promotion",
+  "Gaming & Roblox Promotion",
+  "Social Media Marketing",
   "Content Distribution",
   "Other",
 ] as const;
 
+/** Campaign budgets in USD. Minimum campaign budget is $1,000. */
 export const INQUIRY_BUDGETS = [
-  "Under $500",
-  "$500 – $1,000",
-  "$1,000 – $2,500",
-  "$2,500 – $5,000",
-  "$5,000 – $10,000",
-  "$10,000+",
+  "$1,000",
+  "$2,000",
+  "$5,000",
+  "$10,000",
+  "$25,000+",
   "Custom amount",
 ] as const;
 
 export const INQUIRY_INDUSTRIES = [
-  "Gaming / Roblox",
-  "Software / SaaS",
-  "E-commerce / Retail",
-  "Entertainment / Media",
-  "Education",
-  "Finance",
-  "Food & Beverage",
+  "Roblox",
+  "Gaming",
+  "Game Development",
+  "Gaming Platforms",
+  "Esports",
+  "Game Studios",
+  "AI & Technology",
+  "Creator Platforms",
+  "Software & SaaS",
   "Other",
 ] as const;
 

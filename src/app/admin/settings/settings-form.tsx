@@ -28,7 +28,7 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
                 <label htmlFor={`stat${i + 1}_value`} className="mb-2 block text-sm font-medium text-white">
                   Value {i + 1}
                 </label>
-                <Input id={`stat${i + 1}_value`} name={`stat${i + 1}_value`} defaultValue={values.stats[i]?.value ?? ""} placeholder="e.g. 2.5K+" />
+                <Input id={`stat${i + 1}_value`} name={`stat${i + 1}_value`} defaultValue={values.stats[i]?.value ?? ""} placeholder="e.g. 2,700+" />
               </div>
               <div>
                 <label htmlFor={`stat${i + 1}_label`} className="mb-2 block text-sm font-medium text-white">

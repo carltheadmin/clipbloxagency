@@ -37,6 +37,29 @@ export default function HowItWorksPage() {
               </li>
             ))}
           </ol>
+
+          {/* Budget & fees note */}
+          <div className="card stripe-panel mt-10 grid gap-8 p-8 md:grid-cols-2 md:p-10">
+            <div>
+              <p className="eyebrow">
+                <span className="eyebrow-number">$</span>
+                Budget &amp; fees
+              </p>
+              <h2 className="display-4 mt-4 text-white">Clear numbers, no surprises.</h2>
+            </div>
+            <div className="space-y-3 text-sm leading-relaxed text-muted">
+              <p>
+                The minimum campaign budget is{" "}
+                <span className="text-white">$1,000 USD</span>. Larger campaigns unlock more
+                creators and higher distribution volume.
+              </p>
+              <p>
+                ClipBlox charges a <span className="text-white">25% management fee</span> on the
+                campaign budget — separate from the creator campaign budget, which goes entirely to
+                creators. Example: a $1,000 campaign budget = a $250 management fee.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 

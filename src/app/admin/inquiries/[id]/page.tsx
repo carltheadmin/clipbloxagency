@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin";
 import { Badge, statusTone } from "@/components/ui/badge";
 import { formatDateTime } from "@/lib/utils";
+import { describeBudget } from "@/lib/budget";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
 import { saveInquiryNotesAction, updateInquiryStatusAction } from "../../actions";
@@ -67,7 +68,7 @@ export default async function AdminInquiryDetailPage({
               ["Website / social", inquiry.website || "—"],
               ["Industry", inquiry.industry],
               ["Requested service", inquiry.service],
-              ["Budget", inquiry.custom_budget ? `${inquiry.budget} (${inquiry.custom_budget})` : inquiry.budget],
+              ["Budget", describeBudget(inquiry.budget, inquiry.custom_budget)],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt className="text-xs uppercase tracking-wider text-muted">{label}</dt>
