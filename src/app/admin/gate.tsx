@@ -51,9 +51,6 @@ function AdminLoginForm() {
         <Link href="/" className="text-xs text-muted transition-colors hover:text-white">
           ← Back to website
         </Link>
-        <Link href="/admin/setup" className="text-xs text-muted transition-colors hover:text-white">
-          First-time setup
-        </Link>
       </div>
     </div>
   );

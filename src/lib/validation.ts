@@ -111,16 +111,6 @@ export const inquirySchema = z
     }
   });
 
-export const adminSetupSchema = z.object({
-  token: z.string().min(10, "Invalid setup token."),
-  fullName: z.string().trim().min(2, "Please enter the admin name.").max(120),
-  email: z.string().trim().email("Please enter a valid email address."),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters.")
-    .refine(isStrongPassword, "Password must include at least one letter and one number."),
-});
-
 export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type InquiryInput = z.infer<typeof inquirySchema>;

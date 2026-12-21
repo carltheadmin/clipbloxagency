@@ -4,9 +4,6 @@ import { revalidatePath } from "next/cache";
 import { createClient, createSystemClient, isBackendConfigured } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin";
 import { logAdminAction } from "@/lib/activity";
-import { adminSetupSchema } from "@/lib/validation";
-import { getSiteUrl } from "@/lib/utils";
-import { createHash } from "crypto";
 
 export type AdminState = {
   error?: string;
@@ -21,10 +18,6 @@ function fieldErrors(error: { issues: { path: readonly PropertyKey[]; message: s
     if (!out[key]) out[key] = issue.message;
   }
   return out;
-}
-
-function sha256(value: string): string {
-  return createHash("sha256").update(value).digest("hex");
 }
 
 function revalidateAll() {
@@ -67,118 +60,6 @@ export async function adminLoginAction(_prev: AdminState, formData: FormData): P
 
   revalidatePath("/admin");
   return { success: "Signed in." };
-}
-
-// ============================================================
-// One-time admin setup (/admin/setup)
-// ============================================================
-
-export async function adminSetupRequestAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
-  if (!isBackendConfigured()) return { error: "Authentication is not configured yet." };
-
-  const parsed = adminSetupSchema.safeParse({
-    token: formData.get("token"),
-    fullName: formData.get("fullName"),
-    email: formData.get("email"),
-    password: formData.get("password"),
-  });
-  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
-
-  const envToken = process.env.ADMIN_SETUP_TOKEN;
-  if (!envToken || parsed.data.token !== envToken) {
-    return { fieldErrors: { token: "Invalid setup token." } };
-  }
-
-  const system = createSystemClient();
-  const { data: hasAdmin } = await system.rpc("admin_exists");
-  if (hasAdmin) return { error: "Setup has already been completed." };
-
-  const email = parsed.data.email.toLowerCase();
-  // Verification links must come back through /auth/callback (PKCE code
-  // exchange) and land on the setup page so Step 2 can be completed right away.
-  const emailRedirectTo = `${getSiteUrl()}/auth/callback?next=/admin/setup`;
-
-  const supabase = await createClient();
-  const { data: exists } = await system.rpc("email_exists", { p_email: email });
-  if (exists) {
-    // The account exists. If the email was never verified (a stale or
-    // superseded link is the usual reason "the link doesn't work"), send a
-    // fresh one — older links stop working after a resend.
-    const { data: profile } = await system
-      .from("profiles")
-      .select("email_confirmed, role")
-      .eq("email", email)
-      .maybeSingle();
-    if (profile && !profile.email_confirmed && profile.role !== "admin") {
-      await supabase.auth.resend({
-        type: "signup",
-        email,
-        options: { emailRedirectTo },
-      });
-      return {
-        success:
-          "This account exists but is not verified yet — we just sent a fresh verification link. Click the newest email's link, then complete Step 2 below.",
-      };
-    }
-    return {
-      fieldErrors: {
-        email: "An account with this email already exists. Verify it, then use the finalize step.",
-      },
-    };
-  }
-
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password: parsed.data.password,
-    options: { data: { full_name: parsed.data.fullName }, emailRedirectTo },
-  });
-  if (error || !data.user) {
-    return { error: error?.message || "Could not create the administrator account." };
-  }
-
-  return {
-    success:
-      "Account created. Check the inbox for this email and click the verification link — it will bring you back to this page to finalize the administrator setup.",
-  };
-}
-
-export async function adminSetupFinalizeAction(_prev: AdminState, formData: FormData): Promise<AdminState> {
-  if (!isBackendConfigured()) return { error: "Authentication is not configured yet." };
-
-  const token = String(formData.get("token") ?? "");
-  const email = String(formData.get("email") ?? "").toLowerCase().trim();
-  const envToken = process.env.ADMIN_SETUP_TOKEN;
-  if (!envToken || token !== envToken) {
-    return { fieldErrors: { token: "Invalid setup token." } };
-  }
-  if (!email) return { fieldErrors: { email: "Please enter the administrator email." } };
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    return { error: "You must be signed in as the verified admin account to finalize." };
-  }
-
-  const { error } = await supabase.rpc("promote_admin", {
-    p_email: email,
-    p_token_hash: sha256(token),
-  });
-  if (error) {
-    return { error: error.message || "Could not finalize the administrator setup." };
-  }
-
-  await logAdminAction({
-    actorId: user.id,
-    actorEmail: user.email ?? email,
-    action: "admin.setup.completed",
-    entityType: "user",
-    entityId: user.id,
-  });
-
-  revalidatePath("/admin");
-  return { success: "Administrator account ready. You now have access to the admin dashboard." };
 }
 
 // ============================================================

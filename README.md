@@ -13,8 +13,8 @@ inquiries, and a private admin dashboard — one Next.js platform, deployed at
 - `/` — Homepage · `/about` · `/services` · `/portfolio` (integrated, DB-driven) · `/how-it-works`
   · `/contact` · `/inquire` (business inquiries) · `/privacy` · `/terms`
 - `/login` · `/signup` · `/forgot-password` · `/reset-password` · `/dashboard` (user account)
-- `/admin` — **private** admin dashboard (hidden from all public navigation), `/admin/setup` —
-  one-time secure admin bootstrap
+- `/admin` — **private** admin dashboard (hidden from all public navigation); the admin account is
+  provisioned in code (see `supabase/migrations/0003_bootstrap_admin.sql`)
 
 ## Stack
 

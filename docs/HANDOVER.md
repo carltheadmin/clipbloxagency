@@ -9,7 +9,6 @@
 | **Live website** | https://clipbloxagency.vercel.app |
 | **Integrated portfolio** | https://clipbloxagency.vercel.app/portfolio |
 | **Private admin** | https://clipbloxagency.vercel.app/admin (hidden — type the URL manually) |
-| **First-time admin setup** | https://clipbloxagency.vercel.app/admin/setup |
 | **Local preview** | `npm run dev` → http://localhost:3000 |
 
 ## Technology stack
@@ -34,14 +33,25 @@ notification email.
 
 ## Admin access
 
-1. Go to **https://clipbloxagency.vercel.app/admin/setup** (first time only).
-2. Enter the setup token (see the private channel where this handover was delivered — also stored
-   as the Vercel env var `ADMIN_SETUP_TOKEN` and in your `.env.local`).
-3. Create the admin account for **clipbloxnation@gmail.com**, click the email verification link,
-   return to the page and **Finalize**.
-4. Afterwards, the admin dashboard is at **/admin** — nothing links to it publicly.
+The administrator account is **provisioned and active** (in-code bootstrap, migration
+`0003_bootstrap_admin.sql`):
 
-The setup page automatically refuses to run once an administrator exists.
+- **Sign in:** https://clipbloxagency.vercel.app/login with **clipbloxnation@gmail.com**,
+  then open **https://clipbloxagency.vercel.app/admin** — nothing links to it publicly.
+- **Change the password** anytime in `/dashboard` (Account → change password) or via
+  `/forgot-password`.
+- **Add another admin later** (SQL in Supabase → SQL Editor):
+
+  ```sql
+  select set_config('app.trusted_write', '1', true);
+  update public.profiles set role = 'admin' where email = 'someone@example.com';
+  ```
+
+  (Create their account first via `/signup`, verify their email, then promote.)
+
+Protected profile fields (role/status/email/email_confirmed) can only be changed by an
+admin session or the trusted server-side bootstrap channel — direct API tampering is
+blocked by the `protect_profile_fields` trigger.
 
 ## Email integration status
 
@@ -81,13 +91,12 @@ Until `SMTP_PASS` is set, the site **honestly reports** that email delivery is p
 1. **`SMTP_PASS`** — Google App Password (above) → transactional email goes live.
 2. **Connect the `clipbloxnation` Gmail mailbox** in Arena if you want me to run live email
    delivery tests through the Gmail connector (currently connected as `official.masterlabx@gmail.com`).
-3. **Admin setup** — run the 3-step flow at `/admin/setup`.
-4. **Custom domain (optional)** — the site lives at `clipbloxagency.vercel.app`. To use a custom
+3. **Custom domain (optional)** — the site lives at `clipbloxagency.vercel.app`. To use a custom
    domain: Vercel → Project → Domains → add it, set DNS per the shown records, then update
    `NEXT_PUBLIC_SITE_URL` and Supabase Auth site URL/redirect allow-list to the new domain.
-5. **Old portfolio retirement (optional)** — the old `clipblox-business-portfolio` deployment is
+4. **Old portfolio retirement (optional)** — the old `clipblox-business-portfolio` deployment is
    on a different Vercel account not connected here; retire it from that account whenever ready.
-6. **The two Google Docs** you shared require sign-in — if they contain portfolio content to
+5. **The two Google Docs** you shared require sign-in — if they contain portfolio content to
    migrate, share them publicly or paste the text and I'll integrate it through the admin CMS.
 
 ## Note on local preview
