@@ -4,13 +4,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LogOut, UserRound } from "lucide-react";
+import { logoutAction } from "@/app/(auth)/actions";
 import { ButtonLink } from "@/components/ui/button";
 import { BUSINESS_EMAIL, NAV_LINKS, SOCIAL_LINKS } from "@/lib/constants";
+import { createClient } from "@/lib/supabase/client";
+
+/** Optimistic hint: the Supabase auth cookie is visible to JS right after hydration. */
+function authCookiePresent(): boolean {
+  if (typeof document === "undefined") return false;
+  try {
+    const ref = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname.split(".")[0];
+    return ref.length > 0 && document.cookie.includes(`sb-${ref}-auth-token`);
+  } catch {
+    return false;
+  }
+}
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
+  /** null = not checked yet (server render matches hydration), true/false afterwards. */
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -23,6 +39,19 @@ export function Navbar() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Session-aware buttons: instant optimistic state, then confirmed against Supabase.
+  useEffect(() => {
+    let cancelled = false;
+    setSignedIn(authCookiePresent());
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => {
+      if (!cancelled) setSignedIn(!!data.user);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -82,12 +111,26 @@ export function Navbar() {
         </div>
 
         <div className="hidden items-center gap-2.5 lg:flex">
-          <ButtonLink href="/login" variant="ghost" size="sm">
-            Sign in
-          </ButtonLink>
-          <ButtonLink href="/inquire" size="sm">
-            Inquire
-          </ButtonLink>
+          {signedIn ? (
+            <>
+              <ButtonLink href="/dashboard" variant="ghost" size="sm">
+                <UserRound className="h-4 w-4" />
+                Dashboard
+              </ButtonLink>
+              <ButtonLink href="/inquire" size="sm">
+                Inquire
+              </ButtonLink>
+            </>
+          ) : (
+            <>
+              <ButtonLink href="/login" variant="ghost" size="sm">
+                Sign in
+              </ButtonLink>
+              <ButtonLink href="/inquire" size="sm">
+                Inquire
+              </ButtonLink>
+            </>
+          )}
         </div>
 
         <button
@@ -136,12 +179,35 @@ export function Navbar() {
           ))}
           <div className="hairline my-5" />
           <div className="flex flex-col gap-3">
-            <ButtonLink href="/inquire" className="w-full">
-              Start a project
-            </ButtonLink>
-            <ButtonLink href="/login" variant="secondary" className="w-full">
-              Sign in
-            </ButtonLink>
+            {signedIn ? (
+              <>
+                <ButtonLink href="/inquire" className="w-full">
+                  Start a project
+                </ButtonLink>
+                <ButtonLink href="/dashboard" variant="secondary" className="w-full">
+                  <UserRound className="h-4 w-4" />
+                  Dashboard
+                </ButtonLink>
+                <form action={logoutAction}>
+                  <button
+                    type="submit"
+                    className="btn btn-ghost w-full px-6 py-3 text-sm"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sign out
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
+                <ButtonLink href="/inquire" className="w-full">
+                  Start a project
+                </ButtonLink>
+                <ButtonLink href="/login" variant="secondary" className="w-full">
+                  Sign in
+                </ButtonLink>
+              </>
+            )}
           </div>
           <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
             {SOCIAL_LINKS.map((s) => (
